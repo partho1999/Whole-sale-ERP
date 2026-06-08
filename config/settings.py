@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     "purchases",
     "sales",
     "payments",
+    "returns",
+    "adjustments",
     "reports",
     "common",
 ]

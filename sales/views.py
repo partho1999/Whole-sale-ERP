@@ -6,11 +6,17 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 
-from .models import Sale
+from .models import (
+    Sale,
+    SaleInvoice,
+)
 
 from .serializers import (
     SaleCreateSerializer,
     SaleSerializer,
+    SaleInvoiceSerializer,
+    SaleInvoiceDetailSerializer,
+  
 )
 
 from .services import (
@@ -124,4 +130,100 @@ class SaleDeleteAPIView(APIView):
                 "message":
                 "Sale deleted successfully"
             }
+        )
+    
+class SaleInvoiceListAPIView(
+    APIView
+):
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+    def get(
+        self,
+        request,
+    ):
+
+        invoices = (
+            SaleInvoice.objects
+            .select_related(
+                "sale",
+                "sale__customer",
+            )
+            .order_by("-id")
+        )
+
+        serializer = (
+            SaleInvoiceSerializer(
+                invoices,
+                many=True,
+            )
+        )
+
+        return Response(
+            serializer.data
+        )
+    
+class SaleInvoiceBySaleAPIView(
+    APIView
+):
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+    def get(
+        self,
+        request,
+        sale_id,
+    ):
+
+        invoice = get_object_or_404(
+            SaleInvoice.objects
+            .select_related(
+                "sale",
+                "sale__customer",
+            ),
+            sale_id=sale_id,
+        )
+
+        serializer = (
+            SaleInvoiceDetailSerializer(
+                invoice
+            )
+        )
+
+        return Response(
+            serializer.data
+        )
+    
+class SaleInvoiceByCodeAPIView(
+    APIView
+):
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+    def get(
+        self,
+        request,
+        sale_no,
+    ):
+
+        invoice = get_object_or_404(
+            SaleInvoice.objects
+            .select_related(
+                "sale",
+                "sale__customer",
+            ),
+            sale__sale_no=sale_no,
+        )
+
+        serializer = (
+            SaleInvoiceDetailSerializer(
+                invoice
+            )
+        )
+
+        return Response(
+            serializer.data
         )

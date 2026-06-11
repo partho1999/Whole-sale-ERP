@@ -1,6 +1,10 @@
 from rest_framework import serializers
 
-from .models import Sale, SaleItem
+from .models import(
+    Sale, 
+    SaleItem, 
+    SaleInvoice,
+) 
 
 
 class SaleItemCreateSerializer(serializers.Serializer):
@@ -50,3 +54,62 @@ class SaleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Sale
         fields = "__all__"
+
+class SaleInvoiceSerializer(
+    serializers.ModelSerializer
+):
+
+    sale_no = serializers.CharField(
+        source="sale.sale_no"
+    )
+
+    customer_name = serializers.CharField(
+        source="sale.customer.name"
+    )
+
+    customer_phone = serializers.CharField(
+        source="sale.customer.phone"
+    )
+
+    total = serializers.DecimalField(
+        source="sale.total",
+        max_digits=12,
+        decimal_places=2,
+        read_only=True,
+    )
+
+    class Meta:
+
+        model = SaleInvoice
+
+        fields = [
+            "id",
+            "invoice_no",
+            "invoice_date",
+            "sale_no",
+            "customer_name",
+            "customer_phone",
+            "total",
+        ]
+
+class SaleInvoiceDetailSerializer(
+    serializers.ModelSerializer
+):
+
+    items = SaleItemSerializer(
+        source="sale.items",
+        many=True,
+        read_only=True,
+    )
+
+    class Meta:
+
+        model = SaleInvoice
+
+        fields = [
+            "id",
+            "invoice_no",
+            "invoice_date",
+            "sale",
+            "items",
+        ]

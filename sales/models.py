@@ -110,3 +110,25 @@ class SaleItem(models.Model):
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
 
     total_price = models.DecimalField(max_digits=12, decimal_places=2)
+
+class SaleInvoice(models.Model):
+
+    sale = models.OneToOneField(
+        Sale,
+        on_delete=models.PROTECT,
+        related_name="invoice",
+    )
+
+    invoice_no = models.CharField(
+        max_length=50,
+        unique=True,
+    )
+
+    invoice_date = models.DateField()
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return self.invoice_no

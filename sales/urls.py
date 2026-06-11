@@ -7,6 +7,9 @@ from .views import (
     SaleConfirmAPIView,
     SaleUpdateAPIView,
     SaleDeleteAPIView,
+    SaleInvoiceListAPIView,
+    SaleInvoiceBySaleAPIView,
+    SaleInvoiceByCodeAPIView,
 )
 
 urlpatterns = [
@@ -16,4 +19,7 @@ urlpatterns = [
     path("<int:pk>/update/", SaleUpdateAPIView.as_view()),
     path("<int:pk>/confirm/", SaleConfirmAPIView.as_view()),
     path("<int:pk>/delete/", SaleDeleteAPIView.as_view()),
+    path("invoices/", SaleInvoiceListAPIView.as_view()),
+    path("invoices/sale-id/<int:sale_id>/", SaleInvoiceBySaleAPIView.as_view()),
+    path("invoices/sale-code/<str:sale_no>/", SaleInvoiceByCodeAPIView.as_view()),
 ]

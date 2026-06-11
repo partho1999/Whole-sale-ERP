@@ -18,6 +18,7 @@ from customers.services import (
 from .models import (
     Sale,
     SaleItem,
+    SaleInvoice,
 )
 
 
@@ -206,6 +207,24 @@ def update_sale(
 
     return sale
 
+# -------------------------
+# CREATE SALES INVOICE
+# -------------------------
+
+def create_sale_invoice(
+    *,
+    sale,
+):
+
+    return SaleInvoice.objects.create(
+        sale=sale,
+        invoice_no=sale.sale_no.replace(
+            "SAL",
+            "INV"
+        ),
+        invoice_date=sale.sale_date,
+    )
+
 
 # -------------------------
 # CONFIRM SALE
@@ -295,6 +314,7 @@ def confirm_sale(
             "confirmed_at",
         ]
     )
+    create_sale_invoice(sale=sale)
 
     return sale
 

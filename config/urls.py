@@ -22,4 +22,6 @@ urlpatterns = [
     path("api/sales/", include("sales.urls")),
     path("api/payments/", include("payments.urls")),
     path("api/returns/", include("returns.urls")),
+    path("api/adjustments/", include("adjustments.urls")),
+    path("api/reports/", include("reports.urls")),
 ]

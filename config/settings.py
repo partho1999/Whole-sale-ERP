@@ -53,7 +53,6 @@ INSTALLED_APPS = [
     "returns",
     "adjustments",
     "reports",
-    "common",
 ]
 
 MIDDLEWARE = [

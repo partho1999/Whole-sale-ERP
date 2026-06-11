@@ -216,12 +216,25 @@ def create_sale_invoice(
     sale,
 ):
 
+    last_invoice = (
+        SaleInvoice.objects
+        .order_by("-id")
+        .first()
+    )
+
+    next_id = (
+        last_invoice.id + 1
+        if last_invoice
+        else 1
+    )
+
+    invoice_no = (
+        f"INV-{next_id:06d}"
+    )
+
     return SaleInvoice.objects.create(
         sale=sale,
-        invoice_no=sale.sale_no.replace(
-            "SAL",
-            "INV"
-        ),
+        invoice_no=invoice_no,
         invoice_date=sale.sale_date,
     )
 

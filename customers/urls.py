@@ -1,17 +1,33 @@
 from django.urls import path
 
 from .views import (
-    CustomerListCreateAPIView,
+    # Customer Views
+    CustomerListAPIView,
+    CustomerCreateAPIView,
     CustomerDetailAPIView,
-    CustomerLedgerAPIView,
+    CustomerUpdateAPIView,
+    CustomerDeleteAPIView,
+
+    # Customer Ledger Views
+    CustomerLedgerListAPIView,
 )
 
 urlpatterns = [
 
+    # =====================================
+    # CUSTOMERS
+    # =====================================
+
     path(
         "",
-        CustomerListCreateAPIView.as_view(),
+        CustomerListAPIView.as_view(),
         name="customer-list",
+    ),
+
+    path(
+        "create/",
+        CustomerCreateAPIView.as_view(),
+        name="customer-create",
     ),
 
     path(
@@ -21,8 +37,24 @@ urlpatterns = [
     ),
 
     path(
+        "<int:pk>/update/",
+        CustomerUpdateAPIView.as_view(),
+        name="customer-update",
+    ),
+
+    path(
+        "<int:pk>/delete/",
+        CustomerDeleteAPIView.as_view(),
+        name="customer-delete",
+    ),
+
+    # =====================================
+    # CUSTOMER LEDGERS
+    # =====================================
+
+    path(
         "ledgers/",
-        CustomerLedgerAPIView.as_view(),
-        name="customer-ledger",
+        CustomerLedgerListAPIView.as_view(),
+        name="customer-ledger-list",
     ),
 ]

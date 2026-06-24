@@ -1,17 +1,19 @@
 from django.contrib import admin
 from django.urls import path, include
 # Import SimpleJWT built-in token views
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-)
+from accounts.views import MyTokenObtainPairView, LogoutView
+from rest_framework_simplejwt.views import TokenRefreshView
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     
-    # 1. Routes to obtain and refresh JWT access tokens
-    path("api/auth/login/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    # Login (returns access, refresh, username, and role)
+    path("api/auth/login/", MyTokenObtainPairView.as_view(), name="token_obtain_pair"),
+    # Token refreshing
     path("api/auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    # Logout (Blacklists the provided refresh token)
+    path("api/auth/logout/", LogoutView.as_view(), name="auth_logout"),
     
     path("api/auth/", include("accounts.urls")),
     path("api/products/", include("products.urls")),
@@ -24,4 +26,5 @@ urlpatterns = [
     path("api/returns/", include("returns.urls")),
     path("api/adjustments/", include("adjustments.urls")),
     path("api/reports/", include("reports.urls")),
+    path('api/permissions/', include('permissions.urls')),
 ]

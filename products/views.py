@@ -4,6 +4,9 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
+# Import your original dynamic permission engine
+from permissions.permissions import DynamicPermission
+
 from .models import Brand, Category, Product, ProductVariant
 from .serializers import (
     BrandSerializer, 
@@ -16,13 +19,21 @@ from .serializers import (
 # 1. BRAND VIEWS
 # ==========================================
 
-class BrandListCreateAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+class BrandListAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "brand"
+    action_code = "view"
 
     def get(self, request, *args, **kwargs):
         brands = Brand.objects.all()
         serializer = BrandSerializer(brands, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class BrandCreateAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "brand"
+    action_code = "create"
 
     def post(self, request, *args, **kwargs):
         serializer = BrandSerializer(data=request.data)
@@ -33,7 +44,9 @@ class BrandListCreateAPIView(APIView):
 
 
 class BrandDetailAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "brand"
+    action_code = "view"
 
     def _get_object(self, pk):
         try:
@@ -46,6 +59,18 @@ class BrandDetailAPIView(APIView):
         serializer = BrandSerializer(brand)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+
+class BrandUpdateAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "brand"
+    action_code = "update"
+
+    def _get_object(self, pk):
+        try:
+            return Brand.objects.get(pk=pk)
+        except Brand.DoesNotExist:
+            raise Http404
+
     def put(self, request, pk, *args, **kwargs):
         brand = self._get_object(pk)
         serializer = BrandSerializer(brand, data=request.data, partial=True)
@@ -53,6 +78,18 @@ class BrandDetailAPIView(APIView):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class BrandDeleteAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "brand"
+    action_code = "delete"
+
+    def _get_object(self, pk):
+        try:
+            return Brand.objects.get(pk=pk)
+        except Brand.DoesNotExist:
+            raise Http404
 
     def delete(self, request, pk, *args, **kwargs):
         brand = self._get_object(pk)
@@ -64,13 +101,21 @@ class BrandDetailAPIView(APIView):
 # 2. CATEGORY VIEWS
 # ==========================================
 
-class CategoryListCreateAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+class CategoryListAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "category"
+    action_code = "view"
 
     def get(self, request, *args, **kwargs):
         categories = Category.objects.all()
         serializer = CategorySerializer(categories, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class CategoryCreateAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "category"
+    action_code = "create"
 
     def post(self, request, *args, **kwargs):
         serializer = CategorySerializer(data=request.data)
@@ -81,7 +126,9 @@ class CategoryListCreateAPIView(APIView):
 
 
 class CategoryDetailAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "category"
+    action_code = "view"
 
     def _get_object(self, pk):
         try:
@@ -94,6 +141,18 @@ class CategoryDetailAPIView(APIView):
         serializer = CategorySerializer(category)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+
+class CategoryUpdateAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "category"
+    action_code = "update"
+
+    def _get_object(self, pk):
+        try:
+            return Category.objects.get(pk=pk)
+        except Category.DoesNotExist:
+            raise Http404
+
     def put(self, request, pk, *args, **kwargs):
         category = self._get_object(pk)
         serializer = CategorySerializer(category, data=request.data, partial=True)
@@ -101,6 +160,18 @@ class CategoryDetailAPIView(APIView):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class CategoryDeleteAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "category"
+    action_code = "delete"
+
+    def _get_object(self, pk):
+        try:
+            return Category.objects.get(pk=pk)
+        except Category.DoesNotExist:
+            raise Http404
 
     def delete(self, request, pk, *args, **kwargs):
         category = self._get_object(pk)
@@ -112,13 +183,21 @@ class CategoryDetailAPIView(APIView):
 # 3. PRODUCT VIEWS
 # ==========================================
 
-class ProductListCreateAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+class ProductListAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "product"
+    action_code = "view"
 
     def get(self, request, *args, **kwargs):
         products = Product.objects.all()
         serializer = ProductSerializer(products, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class ProductCreateAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "product"
+    action_code = "create"
 
     def post(self, request, *args, **kwargs):
         serializer = ProductSerializer(data=request.data)
@@ -129,7 +208,9 @@ class ProductListCreateAPIView(APIView):
 
 
 class ProductDetailAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "product"
+    action_code = "view"
 
     def _get_object(self, pk):
         try:
@@ -142,6 +223,18 @@ class ProductDetailAPIView(APIView):
         serializer = ProductSerializer(product)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+
+class ProductUpdateAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "product"
+    action_code = "update"
+
+    def _get_object(self, pk):
+        try:
+            return Product.objects.get(pk=pk)
+        except Product.DoesNotExist:
+            raise Http404
+
     def put(self, request, pk, *args, **kwargs):
         product = self._get_object(pk)
         serializer = ProductSerializer(product, data=request.data, partial=True)
@@ -149,6 +242,18 @@ class ProductDetailAPIView(APIView):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class ProductDeleteAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "product"
+    action_code = "delete"
+
+    def _get_object(self, pk):
+        try:
+            return Product.objects.get(pk=pk)
+        except Product.DoesNotExist:
+            raise Http404
 
     def delete(self, request, pk, *args, **kwargs):
         product = self._get_object(pk)
@@ -160,30 +265,29 @@ class ProductDetailAPIView(APIView):
 # 4. PRODUCT VARIANT VIEWS
 # ==========================================
 
-class ProductVariantListCreateAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+class ProductVariantListAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "product_variant"
+    action_code = "view"
 
     def get(self, request, *args, **kwargs):
-        # 1. Start with the base queryset
         variants = ProductVariant.objects.all()
-
-        # 2. Extract optional search filters from the URL query params
         sku_filter = request.query_params.get('variant_sku', None)
         barcode_filter = request.query_params.get('barcode', None)
 
-        # 3. Apply filters dynamically if they exist in the request
         if sku_filter:
-            # __icontains matches partial strings case-insensitively (e.g., 'add' matches 'ADD-AIR-BLA-42')
             variants = variants.filter(variant_sku__icontains=sku_filter)
-            
         if barcode_filter:
-            # Exact matches are usually preferred for barcodes, 
-            # but __icontains helps if a user typoes uppercase/lowercase letters
             variants = variants.filter(barcode__icontains=barcode_filter)
 
-        # 4. Serialize and return the filtered list
         serializer = ProductVariantSerializer(variants, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class ProductVariantCreateAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "product_variant"
+    action_code = "create"
 
     def post(self, request, *args, **kwargs):
         serializer = ProductVariantSerializer(data=request.data)
@@ -194,7 +298,9 @@ class ProductVariantListCreateAPIView(APIView):
 
 
 class ProductVariantDetailAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "product_variant"
+    action_code = "view"
 
     def _get_object(self, pk):
         try:
@@ -207,6 +313,18 @@ class ProductVariantDetailAPIView(APIView):
         serializer = ProductVariantSerializer(variant)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+
+class ProductVariantUpdateAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "product_variant"
+    action_code = "update"
+
+    def _get_object(self, pk):
+        try:
+            return ProductVariant.objects.get(pk=pk)
+        except ProductVariant.DoesNotExist:
+            raise Http404
+
     def put(self, request, pk, *args, **kwargs):
         variant = self._get_object(pk)
         serializer = ProductVariantSerializer(variant, data=request.data, partial=True)
@@ -214,6 +332,18 @@ class ProductVariantDetailAPIView(APIView):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class ProductVariantDeleteAPIView(APIView):
+    permission_classes = [IsAuthenticated, DynamicPermission]
+    module_code = "product_variant"
+    action_code = "delete"
+
+    def _get_object(self, pk):
+        try:
+            return ProductVariant.objects.get(pk=pk)
+        except ProductVariant.DoesNotExist:
+            raise Http404
 
     def delete(self, request, pk, *args, **kwargs):
         variant = self._get_object(pk)

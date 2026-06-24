@@ -4,8 +4,17 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
+from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.tokens import RefreshToken
+
 from .models import User
-from .serializers import UserSerializer
+from .serializers import UserSerializer, MyTokenObtainPairSerializer
+from django.shortcuts import get_object_or_404
+
+from permissions.models import Role
+from permissions.services import (
+    can_create_role,
+)
 
 
 class UserListCreateAPIView(APIView):
@@ -22,50 +31,63 @@ class UserListCreateAPIView(APIView):
         serializer = UserSerializer(users, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    def post(self, request, *args, **kwargs):
-        creator = request.user
-        target_role = request.data.get('role', 'customer') # Defaults to customer if not provided
+    def post(
+        self,
+        request,
+        *args,
+        **kwargs,
+    ):
 
-        # --- Rule 1: Superuser Permissions ---
-        if creator.is_superuser:
-            # Prevent creating a superuser through this endpoint
-            if target_role == 'superuser':
-                return Response(
-                    {"detail": "Superusers cannot be created via this endpoint."},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+        role_id = request.data.get(
+            "role"
+        )
 
-        # --- Rule 2: Manager Permissions ---
-        elif creator.role == 'manager':
-            # Managers cannot create Managers or Superusers
-            if target_role in ['manager', 'superuser']:
-                return Response(
-                    {"detail": "Managers can only create Storekeepers, Accountants, or Customers."},
-                    status=status.HTTP_403_FORBIDDEN
-                )
+        if not role_id:
 
-        # --- Rule 3: Storekeeper Permissions ---
-        elif creator.role == 'storekeeper':
-            # Storekeepers can ONLY create Customers
-            if target_role != 'customer':
-                return Response(
-                    {"detail": "Storekeepers are only permitted to create Customers."},
-                    status=status.HTTP_403_FORBIDDEN
-                )
-
-        # --- Rule 4: Accountants and Customers ---
-        else:
             return Response(
-                {"detail": "Your role does not have permission to create users."},
-                status=status.HTTP_403_FORBIDDEN
+                {
+                    "detail":
+                    "Role is required."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Save the user if hierarchy validations pass
-        serializer = UserSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        target_role = get_object_or_404(
+            Role,
+            pk=role_id,
+        )
+
+        if not can_create_role(
+            user=request.user,
+            target_role=target_role,
+        ):
+
+            return Response(
+                {
+                    "detail":
+                    (
+                        f"You are not allowed "
+                        f"to create users with role "
+                        f"'{target_role.name}'."
+                    )
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        serializer = UserSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(
+            raise_exception=True
+        )
+
+        serializer.save()
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class UserDetailAPIView(APIView):
@@ -99,3 +121,23 @@ class UserDetailAPIView(APIView):
         user = self._get_object(pk)
         user.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+    
+# 1. Custom Login View
+class MyTokenObtainPairView(TokenObtainPairView):
+    serializer_class = MyTokenObtainPairSerializer
+
+
+# 2. Blacklist Logout View
+class LogoutView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request):
+        try:
+            # Simple JWT tracks active sessions via refresh tokens. 
+            # Blacklisting it logs the user out.
+            refresh_token = request.data["refresh"]
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+            return Response({"detail": "Successfully logged out."}, status=status.HTTP_205_RESET_CONTENT)
+        except Exception as e:
+            return Response({"error": "Invalid token or token missing."}, status=status.HTTP_400_BAD_REQUEST)

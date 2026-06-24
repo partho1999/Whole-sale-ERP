@@ -1,25 +1,60 @@
 from django.urls import path
 
 from .views import (
-    SupplierListCreateAPIView,
+    # Supplier Views
+    SupplierListAPIView,
+    SupplierCreateAPIView,
     SupplierDetailAPIView,
-    SupplierLedgerAPIView,
+    SupplierUpdateAPIView,
+    SupplierDeleteAPIView,
+
+    # Supplier Ledger Views
+    SupplierLedgerListAPIView,
 )
 
 urlpatterns = [
 
+    # =====================================
+    # SUPPLIERS
+    # =====================================
+
     path(
         "",
-        SupplierListCreateAPIView.as_view(),
+        SupplierListAPIView.as_view(),
+        name="supplier-list",
+    ),
+
+    path(
+        "create/",
+        SupplierCreateAPIView.as_view(),
+        name="supplier-create",
     ),
 
     path(
         "<int:pk>/",
         SupplierDetailAPIView.as_view(),
+        name="supplier-detail",
     ),
 
     path(
+        "<int:pk>/update/",
+        SupplierUpdateAPIView.as_view(),
+        name="supplier-update",
+    ),
+
+    path(
+        "<int:pk>/delete/",
+        SupplierDeleteAPIView.as_view(),
+        name="supplier-delete",
+    ),
+
+    # =====================================
+    # SUPPLIER LEDGERS
+    # =====================================
+
+    path(
         "ledgers/",
-        SupplierLedgerAPIView.as_view(),
+        SupplierLedgerListAPIView.as_view(),
+        name="supplier-ledger-list",
     ),
 ]
